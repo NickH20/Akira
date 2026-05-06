@@ -1,0 +1,676 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>AKIRA アキラ — The Future, In Your Hands</title>
+
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Orbitron:wght@400;500;600;700;800;900&family=JetBrains+Mono:ital,wght@0,300;0,400;0,500;0,700;1,300&display=swap" rel="stylesheet">
+
+  <script src="https://cdn.jsdelivr.net/npm/gsap@3.12.5/dist/gsap.min.js"></script>
+  <script src="https://cdn.jsdelivr.net/npm/gsap@3.12.5/dist/ScrollTrigger.min.js"></script>
+
+  <script type="importmap">
+  {
+    "imports": {
+      "three": "https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.js",
+      "three/addons/": "https://cdn.jsdelivr.net/npm/three@0.160.0/examples/jsm/"
+    }
+  }
+  </script>
+
+  <link rel="stylesheet" href="css/style.css">
+</head>
+<body>
+
+  <!-- ══════════════════════════════════════════
+       BOOT SEQUENCE
+  ══════════════════════════════════════════ -->
+  <div id="boot">
+    <div id="boot-inner">
+      <pre id="boot-ascii"></pre>
+      <div id="boot-log"></div>
+      <div id="boot-progress-wrap">
+        <div class="progress-label">
+          <span>INITIALIZING AKIRA NEURAL SYSTEMS v2099.1</span>
+          <span id="boot-pct">0%</span>
+        </div>
+        <div id="boot-progress-track">
+          <div id="boot-progress-bar"></div>
+        </div>
+      </div>
+      <div id="boot-skip">[ PRESS ANY KEY TO SKIP ]</div>
+    </div>
+  </div>
+
+  <!-- ══════════════════════════════════════════
+       SYSTEM OVERRIDE EASTER EGG (Konami Code)
+  ══════════════════════════════════════════ -->
+  <div id="system-override" aria-hidden="true">
+    <div class="override-inner">
+      <div class="override-line override-glitch-title" data-text="▮ SYSTEM OVERRIDE ▮">▮ SYSTEM OVERRIDE ▮</div>
+      <div class="override-line override-kana">アキラ // PROTOCOL UNLOCKED</div>
+      <div class="override-line override-code">ACCESS GRANTED — LEVEL 9</div>
+      <div class="override-bars">
+        <span></span><span></span><span></span><span></span><span></span>
+        <span></span><span></span><span></span><span></span><span></span>
+      </div>
+    </div>
+  </div>
+
+  <!-- ══════════════════════════════════════════
+       ALWAYS-ON OVERLAYS
+  ══════════════════════════════════════════ -->
+  <div id="scanlines" aria-hidden="true"></div>
+  <div id="vignette"  aria-hidden="true"></div>
+
+  <!-- ── AMBIENT GLOW PULSES ── -->
+  <div id="ambient-glows" aria-hidden="true">
+    <div class="ag-cyan"></div>
+    <div class="ag-red"></div>
+  </div>
+
+  <!-- ── KANA BACKGROUND GLYPHS ── -->
+  <div id="kana-bg" aria-hidden="true">
+    <span class="drift-a" style="--rot:-15deg;top:5%;left:2%;font-size:280px;opacity:0.025;color:var(--cyan)">ア</span>
+    <span class="drift-b" style="--rot:8deg;top:12%;right:4%;font-size:380px;opacity:0.018;color:var(--cyan)">キ</span>
+    <span class="drift-c" style="--rot:90deg;top:38%;left:7%;font-size:220px;opacity:0.03;color:var(--red)">ラ</span>
+    <span class="drift-a" style="--rot:-45deg;top:58%;right:3%;font-size:300px;opacity:0.022;color:var(--cyan)">未</span>
+    <span class="drift-b" style="--rot:30deg;top:72%;left:4%;font-size:200px;opacity:0.02;color:var(--cyan)">来</span>
+    <span class="drift-c" style="--rot:-20deg;top:22%;left:42%;font-size:240px;opacity:0.016;color:var(--red)">量</span>
+    <span class="drift-a" style="--rot:15deg;top:82%;right:8%;font-size:220px;opacity:0.022;color:var(--cyan)">子</span>
+    <span class="drift-b" style="--rot:-90deg;top:48%;left:62%;font-size:180px;opacity:0.028;color:var(--cyan)">神</span>
+    <span class="drift-c" style="--rot:45deg;top:8%;left:68%;font-size:280px;opacity:0.018;color:var(--red)">経</span>
+    <span class="drift-a" style="--rot:-10deg;top:62%;right:28%;font-size:320px;opacity:0.014;color:var(--cyan)">2</span>
+    <span class="drift-b" style="--rot:70deg;top:32%;right:18%;font-size:240px;opacity:0.02;color:var(--cyan)">0</span>
+    <span class="drift-c" style="--rot:-35deg;top:88%;left:48%;font-size:200px;opacity:0.025;color:var(--red)">9</span>
+    <span class="drift-a" style="--rot:20deg;top:2%;left:52%;font-size:300px;opacity:0.016;color:var(--cyan)">9</span>
+  </div>
+
+  <!-- ── SIDE DATA TICKERS ── -->
+  <div id="ticker-left"  aria-hidden="true"><div class="ticker-inner"></div></div>
+  <div id="ticker-right" aria-hidden="true"><div class="ticker-inner"></div></div>
+
+  <!-- ── SCREEN GLITCH LINE ── -->
+  <div id="glitch-line" aria-hidden="true"></div>
+
+  <!-- ══════════════════════════════════════════
+       HUD AMBIENT LAYERS — HERO-ONLY CONTAINER
+       Fades out when entering #features section
+  ══════════════════════════════════════════ -->
+  <div id="hero-hud" aria-hidden="true">
+
+    <!-- 1. Rotating HUD rings — SVG built by initHUD() in app.js -->
+    <div id="hud-rings" aria-hidden="true"></div>
+
+    <!-- 2. Corner HUD clusters -->
+    <div class="hud-corner hud-c-tl" aria-hidden="true">
+      <div class="hc-line">[SCAN: 0x4A2F]</div>
+      <div class="hc-line">[LOCK: ACTIVE]</div>
+      <div class="hc-bar"><span class="hb on"></span><span class="hb on"></span><span class="hb on"></span><span class="hb"></span><span class="hb"></span>&nbsp;60%</div>
+    </div>
+    <div class="hud-corner hud-c-tr" aria-hidden="true">
+      <div class="hc-line">[LAT: 0.1ms]</div>
+      <div class="hc-line">[TEMP:&nbsp;<span id="hud-temp">38.4</span>&#176;C]</div>
+      <div class="hc-bar"><span class="hb on"></span><span class="hb on"></span><span class="hb on"></span><span class="hb on"></span><span class="hb on"></span>&nbsp;100%</div>
+    </div>
+    <div class="hud-corner hud-c-bl" aria-hidden="true">
+      <svg id="hud-wave" width="80" height="20" viewBox="0 0 80 20" fill="none" xmlns="http://www.w3.org/2000/svg"></svg>
+      <div class="hc-line">[NEURAL.SYNC]</div>
+    </div>
+    <div class="hud-corner hud-c-br" aria-hidden="true">
+      <div class="hc-line">[GPS: 35.6762&#176; N]</div>
+      <div class="hc-line">[137.7273&#176; E]</div>
+      <div class="hc-line">[&#x2191; ENCRYPTED]</div>
+    </div>
+
+    <!-- 3. Crosshair markers at phone corners -->
+    <div id="hud-crosshairs" aria-hidden="true">
+      <div class="hxh hxh-tl"><svg width="20" height="20" viewBox="0 0 20 20"><circle cx="10" cy="10" r="1.5" fill="#00F0FF"/><line x1="10" y1="2" x2="10" y2="6" stroke="#00F0FF" stroke-width="1"/><line x1="10" y1="14" x2="10" y2="18" stroke="#00F0FF" stroke-width="1"/><line x1="2" y1="10" x2="6" y2="10" stroke="#00F0FF" stroke-width="1"/><line x1="14" y1="10" x2="18" y2="10" stroke="#00F0FF" stroke-width="1"/></svg></div>
+      <div class="hxh hxh-tr"><svg width="20" height="20" viewBox="0 0 20 20"><circle cx="10" cy="10" r="1.5" fill="#00F0FF"/><line x1="10" y1="2" x2="10" y2="6" stroke="#00F0FF" stroke-width="1"/><line x1="10" y1="14" x2="10" y2="18" stroke="#00F0FF" stroke-width="1"/><line x1="2" y1="10" x2="6" y2="10" stroke="#00F0FF" stroke-width="1"/><line x1="14" y1="10" x2="18" y2="10" stroke="#00F0FF" stroke-width="1"/></svg></div>
+      <div class="hxh hxh-bl"><svg width="20" height="20" viewBox="0 0 20 20"><circle cx="10" cy="10" r="1.5" fill="#00F0FF"/><line x1="10" y1="2" x2="10" y2="6" stroke="#00F0FF" stroke-width="1"/><line x1="10" y1="14" x2="10" y2="18" stroke="#00F0FF" stroke-width="1"/><line x1="2" y1="10" x2="6" y2="10" stroke="#00F0FF" stroke-width="1"/><line x1="14" y1="10" x2="18" y2="10" stroke="#00F0FF" stroke-width="1"/></svg></div>
+      <div class="hxh hxh-br"><svg width="20" height="20" viewBox="0 0 20 20"><circle cx="10" cy="10" r="1.5" fill="#00F0FF"/><line x1="10" y1="2" x2="10" y2="6" stroke="#00F0FF" stroke-width="1"/><line x1="10" y1="14" x2="10" y2="18" stroke="#00F0FF" stroke-width="1"/><line x1="2" y1="10" x2="6" y2="10" stroke="#00F0FF" stroke-width="1"/><line x1="14" y1="10" x2="18" y2="10" stroke="#00F0FF" stroke-width="1"/></svg></div>
+    </div>
+
+    <!-- 4. Technical measurement lines -->
+    <div id="hud-measure" aria-hidden="true">
+      <div class="hmeas hmeas-h">
+        <span class="hmeas-label">164.2mm</span>
+        <div class="hmeas-line-h"></div>
+        <span class="hmeas-endcap"></span>
+      </div>
+      <div class="hmeas hmeas-v">
+        <span class="hmeas-label">76.3mm</span>
+        <div class="hmeas-line-v"></div>
+        <span class="hmeas-endcap-h"></span>
+      </div>
+      <div class="hmeas hmeas-d">
+        <svg width="72" height="56" viewBox="0 0 72 56" fill="none">
+          <line x1="66" y1="50" x2="8" y2="6" stroke="rgba(0,240,255,0.28)" stroke-width="1"/>
+          <polygon points="8,6 14,8 10,14" fill="rgba(0,240,255,0.28)"/>
+        </svg>
+        <span class="hmeas-label hmeas-label-d">8.9mm</span>
+      </div>
+    </div>
+
+    <!-- 5. Scrolling terminal data window -->
+    <div id="hud-terminal" aria-hidden="true">
+      <div id="hud-term-lines"></div>
+    </div>
+
+  </div><!-- /hero-hud -->
+
+  <!-- 6. CSS grid overlay — upper half, extends Three.js grid feel into sky (global) -->
+  <div id="hud-grid" aria-hidden="true"></div>
+
+  <!-- ══════════════════════════════════════════
+       SECTION MINI HUD PANELS
+       Each fades in/out with its own section
+  ══════════════════════════════════════════ -->
+  <div id="hud-features-panel" aria-hidden="true">
+    <div class="shud-line">[FEATURE.<span id="shud-feat-num">01</span>] / [TOTAL.04]</div>
+    <div class="shud-line">ANALYZING SUBSYSTEM_</div>
+    <div class="shud-line shud-dim">SYS → NEURAL.CORE</div>
+  </div>
+
+  <div id="hud-specs-panel" aria-hidden="true">
+    <div class="shud-line">▮ DATABASE.LINK</div>
+    <div class="shud-line">READOUT: VERIFIED</div>
+    <div class="shud-line">TIMESTAMP: <span id="shud-time">00:00:00</span></div>
+  </div>
+
+  <div id="hud-pricing-panel" aria-hidden="true">
+    <div class="shud-line">[TIER.SELECTION]</div>
+    <div class="shud-line">COMPARING: 03 OPTIONS</div>
+    <div class="shud-line shud-cyan">RECOMMENDATION: PRO</div>
+  </div>
+
+  <!-- Custom cursor / targeting reticle -->
+  <div id="cursor" aria-hidden="true">
+    <svg id="cursor-svg" viewBox="0 0 44 44">
+      <circle cx="22" cy="22" r="18" class="rc-outer"/>
+      <circle cx="22" cy="22" r="4"  class="rc-inner"/>
+      <line x1="22" y1="1"  x2="22" y2="10"  class="rc-hair"/>
+      <line x1="22" y1="34" x2="22" y2="43"  class="rc-hair"/>
+      <line x1="1"  y1="22" x2="10" y2="22"  class="rc-hair"/>
+      <line x1="34" y1="22" x2="43" y2="22"  class="rc-hair"/>
+      <line x1="22" y1="14" x2="22" y2="18"  class="rc-tick"/>
+      <line x1="26" y1="22" x2="30" y2="22"  class="rc-tick"/>
+      <line x1="14" y1="22" x2="18" y2="22"  class="rc-tick"/>
+      <line x1="22" y1="26" x2="22" y2="30"  class="rc-tick"/>
+    </svg>
+  </div>
+
+  <!-- ══════════════════════════════════════════
+       THREE.JS CANVAS — fixed background layer
+  ══════════════════════════════════════════ -->
+  <canvas id="three-canvas" aria-hidden="true"></canvas>
+
+  <!-- ══════════════════════════════════════════
+       NAVIGATION
+  ══════════════════════════════════════════ -->
+  <nav id="nav">
+    <div class="nav-logo">AKIRA<span class="kana">アキラ</span></div>
+    <div class="nav-center">
+      <span class="nav-dot"></span>
+      <span class="nav-status-txt">NEURAL LINK ACTIVE</span>
+    </div>
+    <div class="nav-links">
+      <a href="#features">FEATURES</a>
+      <a href="#specs">SPECS</a>
+      <a href="#pricing">PRICING</a>
+      <a href="#preorder" class="nav-cta magnetic">PRE-ORDER</a>
+    </div>
+  </nav>
+
+  <!-- ══════════════════════════════════════════
+       MAIN SITE CONTENT
+  ══════════════════════════════════════════ -->
+  <div id="site" class="site-hidden">
+
+    <!-- ────────────────────────────────────────
+         S1 · HERO
+    ──────────────────────────────────────── -->
+    <section id="hero">
+      <div class="hero-meta">
+        <span class="kana">未来 / 2099</span>
+        <span class="hero-meta-divider"></span>
+        <span>NEXT GENERATION NEURAL DEVICE</span>
+      </div>
+
+      <div class="hero-center">
+        <h1 class="hero-tagline">
+          <span id="typewriter-text"></span><span class="type-cursor">_</span>
+        </h1>
+        <p class="hero-sub">アキラ &mdash; Born in the space between human and machine.</p>
+        <div class="hero-btns">
+          <button class="btn-primary magnetic">PRE-ORDER NOW</button>
+          <button class="btn-ghost magnetic">WATCH LAUNCH</button>
+        </div>
+      </div>
+
+      <div class="hero-stats">
+        <div class="hstat">
+          <span class="hstat-val">280</span><span class="hstat-unit">TOPS</span>
+          <span class="hstat-label">NEURAL PROCESSING</span>
+        </div>
+        <div class="hstat-div"></div>
+        <div class="hstat">
+          <span class="hstat-val">4K</span><span class="hstat-unit">×4K</span>
+          <span class="hstat-label">HOLOGRAPHIC DISPLAY</span>
+        </div>
+        <div class="hstat-div"></div>
+        <div class="hstat">
+          <span class="hstat-val">200</span><span class="hstat-unit">MP</span>
+          <span class="hstat-label">QUANTUM CAMERA</span>
+        </div>
+      </div>
+
+      <div class="hero-scroll-hint">
+        <span>SCROLL TO DISCOVER</span>
+        <div class="scroll-arrow"><div class="scroll-arrow-inner"></div></div>
+      </div>
+    </section>
+
+    <!-- ────────────────────────────────────────
+         S2 · SCROLL REVEAL — phone rotates, spec callouts appear
+    ──────────────────────────────────────── -->
+    <section id="scroll-reveal">
+      <div class="sr-bg-text" aria-hidden="true">AKIRA</div>
+
+      <div class="sr-callout src-tl" data-callout>
+        <div class="src-dot"></div>
+        <div class="src-line-h"></div>
+        <div class="src-box">
+          <div class="src-label">HOLO DISPLAY</div>
+          <div class="src-val">4K RETINAL+</div>
+          <div class="src-detail">120Hz · 2000 nit</div>
+        </div>
+      </div>
+
+      <div class="sr-callout src-tr" data-callout>
+        <div class="src-dot"></div>
+        <div class="src-line-h src-line-h--right"></div>
+        <div class="src-box src-box--right">
+          <div class="src-label">NEURAL CHIP Ω-X9</div>
+          <div class="src-val">280 TOPS</div>
+          <div class="src-detail">3nm · 12-Core</div>
+        </div>
+      </div>
+
+      <div class="sr-callout src-bl" data-callout>
+        <div class="src-dot"></div>
+        <div class="src-line-h"></div>
+        <div class="src-box">
+          <div class="src-label">QUANTUM BATTERY</div>
+          <div class="src-val">7200 mAh</div>
+          <div class="src-detail">0→100% in 8 min</div>
+        </div>
+      </div>
+
+      <div class="sr-callout src-br" data-callout>
+        <div class="src-dot"></div>
+        <div class="src-line-h src-line-h--right"></div>
+        <div class="src-box src-box--right">
+          <div class="src-label">QUANTUM CAMERA</div>
+          <div class="src-val">200MP ×5</div>
+          <div class="src-detail">Photon-level sensors</div>
+        </div>
+      </div>
+
+      <div class="sr-section-label kana">仕様 / SPECIFICATIONS</div>
+    </section>
+
+    <!-- ────────────────────────────────────────
+         S3 · FEATURE DEEP DIVE — 4 pinned slides
+    ──────────────────────────────────────── -->
+    <section id="features">
+      <div class="features-sticky" id="features-sticky">
+
+        <div class="feat-slide" id="feat-1">
+          <div class="feat-num kana">01 / アキラ</div>
+          <div class="feat-glyph">Ω</div>
+          <h2 class="feat-title glitch-text" data-glitch="NEURAL CHIP Ω-X9">NEURAL CHIP Ω-X9</h2>
+          <p class="feat-body">A 3-nanometer processing colossus. 280 trillion neural operations per second — not a benchmark, a baseline. The Ω-X9 doesn't run AI. It <em>is</em> AI.</p>
+          <div class="feat-metrics">
+            <div class="fm"><span>280</span>TOPS</div>
+            <div class="fm"><span>3nm</span>NODE</div>
+            <div class="fm"><span>0.1ms</span>LATENCY</div>
+            <div class="fm"><span>12</span>CORES</div>
+          </div>
+          <div class="feat-divider"></div>
+          <div class="feat-breakdown">
+            <div class="feat-breakdown-hdr">▸ TECH BREAKDOWN</div>
+            <div class="feat-bd-row"><span class="fbd-label">ARCHITECTURE</span><span class="fbd-sep">──</span><span class="fbd-val">HEXA-CORE NEURAL FABRIC + 2× SYNAPTIC ACCELERATORS</span></div>
+            <div class="feat-bd-row"><span class="fbd-label">POWER DRAW</span><span class="fbd-sep">──</span><span class="fbd-val">0.8W SUSTAINED · 2.1W PEAK BURST</span></div>
+            <div class="feat-bd-row"><span class="fbd-label">THERMAL ENVELOPE</span><span class="fbd-sep">──</span><span class="fbd-val">PASSIVE LIQUID-METAL COMPOSITE · TDP 4.2W</span></div>
+          </div>
+          <div class="feat-usecase">
+            <div class="feat-usecase-label">◈ USE CASE</div>
+            <p class="feat-usecase-body">On-device real-time translation across 47 simultaneous input streams — spoken dialogue, overlaid text, ambient audio — delivered at sub-perceptual latency. No cloud handoff. No round-trip delay. The Ω-X9 doesn't think faster than you. It thinks <em>before</em> you.</p>
+          </div>
+          <div class="feat-status">
+            <span class="feat-status-dot"></span>
+            <span class="feat-status-txt">▮ SYSTEM ACTIVE · NEURAL LINK ESTABLISHED · 99.7% INTEGRITY</span>
+          </div>
+        </div>
+
+        <div class="feat-slide" id="feat-2">
+          <div class="feat-num kana">02 / ホログラム</div>
+          <div class="feat-glyph">◈</div>
+          <h2 class="feat-title glitch-text" data-glitch="HOLOGRAPHIC DISPLAY">HOLOGRAPHIC DISPLAY</h2>
+          <p class="feat-body">The screen leaves the glass. Project living 4K interfaces into the air, readable in full daylight. The physical boundary between screen and world: dissolved.</p>
+          <div class="feat-metrics">
+            <div class="fm"><span>4K</span>RETINAL+</div>
+            <div class="fm"><span>120°</span>FOV</div>
+            <div class="fm"><span>120</span>Hz</div>
+            <div class="fm"><span>2000</span>NIT</div>
+          </div>
+          <div class="feat-divider"></div>
+          <div class="feat-breakdown">
+            <div class="feat-breakdown-hdr">▸ TECH BREAKDOWN</div>
+            <div class="feat-bd-row"><span class="fbd-label">PROJECTION METHOD</span><span class="fbd-sep">──</span><span class="fbd-val">PHOTONIC WAVEGUIDE ARRAY · 12-LAYER DIFFRACTIVE STACK</span></div>
+            <div class="feat-bd-row"><span class="fbd-label">COLOR DEPTH</span><span class="fbd-sep">──</span><span class="fbd-val">12-BIT HDR · 1.07B COLORS · ΔE &lt; 0.3</span></div>
+            <div class="feat-bd-row"><span class="fbd-label">PERSISTENCE</span><span class="fbd-sep">──</span><span class="fbd-val">FIELD-SEQUENTIAL · ZERO GHOSTING · 0.04ms GTG</span></div>
+          </div>
+          <div class="feat-usecase">
+            <div class="feat-usecase-label">◈ USE CASE</div>
+            <p class="feat-usecase-body">Navigation overlays rendered 2m ahead in your field of vision. Street names, hazard geometry, turn angles — projected at 2,000 nit under direct sunlight. The interface tracks your gaze. The map follows your saccades. The screen stays in your pocket.</p>
+          </div>
+          <div class="feat-status">
+            <span class="feat-status-dot"></span>
+            <span class="feat-status-txt">▮ PROJECTOR ACTIVE · WAVEGUIDE CALIBRATED · 120° FOV LOCKED</span>
+          </div>
+        </div>
+
+        <div class="feat-slide" id="feat-3">
+          <div class="feat-num kana">03 / 量子カメラ</div>
+          <div class="feat-glyph">⊕</div>
+          <h2 class="feat-title glitch-text" data-glitch="QUANTUM CAMERA">QUANTUM CAMERA</h2>
+          <p class="feat-body">Five quantum-entangled sensors reconstruct light at the photon level. ISO is infinite — darkness is irrelevant. Every shot is the definitive capture.</p>
+          <div class="feat-metrics">
+            <div class="fm"><span>200MP</span>MAIN</div>
+            <div class="fm"><span>×5</span>SENSORS</div>
+            <div class="fm"><span>∞</span>ISO</div>
+            <div class="fm"><span>8K</span>VIDEO</div>
+          </div>
+          <div class="feat-divider"></div>
+          <div class="feat-breakdown">
+            <div class="feat-breakdown-hdr">▸ TECH BREAKDOWN</div>
+            <div class="feat-bd-row"><span class="fbd-label">SENSOR ARCHITECTURE</span><span class="fbd-sep">──</span><span class="fbd-val">STACKED BSI QUANTA · SINGLE-PHOTON COUNTING MODE</span></div>
+            <div class="feat-bd-row"><span class="fbd-label">COMPUTATIONAL FUSION</span><span class="fbd-sep">──</span><span class="fbd-val">5-ARRAY LIGHT-FIELD RECONSTRUCTION · 8K RAW OUTPUT</span></div>
+            <div class="feat-bd-row"><span class="fbd-label">LOW-LIGHT FLOOR</span><span class="fbd-sep">──</span><span class="fbd-val">0.00001 LUX MINIMUM · ISO ∞ EQUIV. · 0 NOISE FLOOR</span></div>
+          </div>
+          <div class="feat-usecase">
+            <div class="feat-usecase-label">◈ USE CASE</div>
+            <p class="feat-usecase-body">A single shutter press captures six temporal frames across three exposure brackets — processed through 14B neural parameters in 90ms. What your eye couldn't resolve at the moment of capture is reconstructed from photon probability distributions. Every image is the definitive record.</p>
+          </div>
+          <div class="feat-status">
+            <span class="feat-status-dot"></span>
+            <span class="feat-status-txt">▮ SENSORS ARMED · QUANTUM ARRAY LOCKED · 200MP READY</span>
+          </div>
+        </div>
+
+        <div class="feat-slide" id="feat-4">
+          <div class="feat-num kana">04 / ニューラルOS</div>
+          <div class="feat-glyph">⬡</div>
+          <h2 class="feat-title glitch-text" data-glitch="NEURAL OS v9">NEURAL OS v9</h2>
+          <p class="feat-body">An OS that predicts your next action before you consciously form the intent. Zero-latency interface. 99.99% prediction accuracy. The device disappears.</p>
+          <div class="feat-metrics">
+            <div class="fm"><span>0ms</span>INTENT</div>
+            <div class="fm"><span>99.9%</span>ACCURATE</div>
+            <div class="fm"><span>v9.0</span>AKIRA</div>
+            <div class="fm"><span>∞</span>LEARNS</div>
+          </div>
+          <div class="feat-divider"></div>
+          <div class="feat-breakdown">
+            <div class="feat-breakdown-hdr">▸ TECH BREAKDOWN</div>
+            <div class="feat-bd-row"><span class="fbd-label">PREDICTION ENGINE</span><span class="fbd-sep">──</span><span class="fbd-val">TRANSFORMER-2099 · 14B PARAM · FULLY ON-DEVICE</span></div>
+            <div class="feat-bd-row"><span class="fbd-label">INTENT LATENCY</span><span class="fbd-sep">──</span><span class="fbd-val">&lt; 0.8ms INPUT-TO-ACTION · ZERO CLOUD DEPENDENCY</span></div>
+            <div class="feat-bd-row"><span class="fbd-label">ADAPTATION RATE</span><span class="fbd-sep">──</span><span class="fbd-val">99.97% USER-SPECIFIC ACCURACY · 72HR CALIBRATION</span></div>
+          </div>
+          <div class="feat-usecase">
+            <div class="feat-usecase-label">◈ USE CASE</div>
+            <p class="feat-usecase-body">The OS observes 2,400 micro-behavioral signals per second — grip pressure, saccade patterns, contextual time-of-day metadata — and pre-loads the interface you were about to open 340ms before your conscious decision to open it. The device disappears. The intent is enough.</p>
+          </div>
+          <div class="feat-status">
+            <span class="feat-status-dot"></span>
+            <span class="feat-status-txt">▮ NEURAL OS v9 · PREDICTION CORE ONLINE · 99.97% ACCURACY</span>
+          </div>
+        </div>
+
+      </div>
+    </section>
+
+    <!-- ────────────────────────────────────────
+         S4 · COLOR SHOWCASE — horizontal scroll hijack
+    ──────────────────────────────────────── -->
+    <section id="colors">
+      <div class="colors-header">
+        <span class="kana">カラー / FINISH</span>
+        <h2>CHOOSE YOUR FORM</h2>
+      </div>
+      <div class="colors-viewport">
+        <div class="colors-track" id="colors-track">
+          <div class="cp" data-finish="obsidian">
+            <div class="cp-swatch obsidian-sw"></div>
+            <div class="cp-kana">黒曜石</div>
+            <div class="cp-name">OBSIDIAN</div>
+            <div class="cp-desc">Nano-ceramic void black. Zero reflectance. The phone that vanishes into the night.</div>
+          </div>
+          <div class="cp" data-finish="chrome">
+            <div class="cp-swatch chrome-sw"></div>
+            <div class="cp-kana">クロム</div>
+            <div class="cp-name">CHROME</div>
+            <div class="cp-desc">Liquid mercury mirror finish. Reflects the future back at everything around you.</div>
+          </div>
+          <div class="cp" data-finish="crimson">
+            <div class="cp-swatch crimson-sw"></div>
+            <div class="cp-kana">緋色</div>
+            <div class="cp-name">CRIMSON</div>
+            <div class="cp-desc">Deep arterial red matte ceramic over carbon fibre. Power, made visible.</div>
+          </div>
+          <div class="cp" data-finish="neo">
+            <div class="cp-swatch neo-sw"></div>
+            <div class="cp-kana">ネオ</div>
+            <div class="cp-name">NEO AURORA</div>
+            <div class="cp-desc">Photonic pigment shifts from electric cyan to deep violet with every angle. Alive.</div>
+          </div>
+        </div>
+      </div>
+      <div class="colors-progress"><div id="colors-progress-fill"></div></div>
+    </section>
+
+    <!-- ────────────────────────────────────────
+         S5 · SPEC SHEET
+    ──────────────────────────────────────── -->
+    <section id="specs">
+      <div class="specs-header">
+        <span class="kana">仕様書 / SPEC-SHEET</span>
+        <h2 class="specs-h2">TECHNICAL DATA</h2>
+        <div class="specs-title-line"></div>
+      </div>
+
+      <div class="specs-counters">
+        <div class="sc" data-target="280" data-suffix=" TOPS">
+          <div class="sc-val">0</div>
+          <div class="sc-label">NEURAL OPS/SEC</div>
+        </div>
+        <div class="sc" data-target="200" data-suffix="MP">
+          <div class="sc-val">0</div>
+          <div class="sc-label">CAMERA RESOLUTION</div>
+        </div>
+        <div class="sc" data-target="32" data-suffix="GB">
+          <div class="sc-val">0</div>
+          <div class="sc-label">NEURAL RAM</div>
+        </div>
+        <div class="sc" data-target="8" data-suffix=" MIN">
+          <div class="sc-val">0</div>
+          <div class="sc-label">FULL CHARGE TIME</div>
+        </div>
+      </div>
+
+      <div class="specs-table">
+        <div class="spec-row"><span class="sk">PROCESSOR</span><span class="ss">///</span><span class="sv">AKIRA Ω-X9 · 3nm · 12-Core Neural Architecture · 280 TOPS</span></div>
+        <div class="spec-row"><span class="sk">DISPLAY</span><span class="ss">///</span><span class="sv">6.9" Retinal+ Holographic OLED · 4K×4K · 120Hz ProMotion · HDR∞</span></div>
+        <div class="spec-row"><span class="sk">MEMORY</span><span class="ss">///</span><span class="sv">32GB LPDDR6X-Neural · 96GB/s bandwidth · Quantum cache overflow</span></div>
+        <div class="spec-row"><span class="sk">STORAGE</span><span class="ss">///</span><span class="sv">512GB / 1TB / 2TB Quantum NVMe · 12GB/s read · 10GB/s write</span></div>
+        <div class="spec-row"><span class="sk">CAMERA</span><span class="ss">///</span><span class="sv">200MP Quantum Main + 50MP Ultra Wide + 12MP×3 Periscope Array</span></div>
+        <div class="spec-row"><span class="sk">BATTERY</span><span class="ss">///</span><span class="sv">7200mAh · Quantum Charge™ 120W · 0→100% in 8 minutes</span></div>
+        <div class="spec-row"><span class="sk">NEURAL OS</span><span class="ss">///</span><span class="sv">AKIRA OS v9.0 · Predictive AI Core · BioLink 2.0 Neural Interface</span></div>
+        <div class="spec-row"><span class="sk">CONNECTIVITY</span><span class="ss">///</span><span class="sv">7G mmWave · Wi-Fi 8 · Bluetooth 6.2 · Quantum NFC · UWB v3</span></div>
+        <div class="spec-row"><span class="sk">DIMENSIONS</span><span class="ss">///</span><span class="sv">158.0 × 72.4 × 7.1 mm · 168g · IP69K · Grade-5 Titanium frame</span></div>
+        <div class="spec-row"><span class="sk">BIOMETRICS</span><span class="ss">///</span><span class="sv">Neural Iris Scan · Quantum Fingerprint · BrainWave Auth v2</span></div>
+      </div>
+    </section>
+
+    <!-- ────────────────────────────────────────
+         S6 · PRICING TIERS
+    ──────────────────────────────────────── -->
+    <section id="pricing">
+      <div class="pricing-header">
+        <span class="kana">価格 / PRICING</span>
+        <h2 class="pricing-h2">CHOOSE YOUR REALITY</h2>
+      </div>
+      <div class="pricing-grid">
+
+        <div class="pc-card pc-standard">
+          <div class="pc-holo"></div>
+          <div class="pc-tier">STANDARD</div>
+          <div class="pc-kana">スタンダード</div>
+          <div class="pc-price">$1,299</div>
+          <div class="pc-period">one-time · ships 2099</div>
+          <ul class="pc-feats">
+            <li><span class="pcd">◆</span>AKIRA Ω-X9 Neural Chip</li>
+            <li><span class="pcd">◆</span>6.9" Holographic Display</li>
+            <li><span class="pcd">◆</span>200MP Quantum Camera</li>
+            <li><span class="pcd">◆</span>32GB RAM / 512GB Storage</li>
+            <li><span class="pcd">◆</span>Neural OS v9.0</li>
+            <li><span class="pcd">◆</span>Obsidian or Crimson Finish</li>
+          </ul>
+          <button class="pc-btn magnetic">PRE-ORDER</button>
+        </div>
+
+        <div class="pc-card pc-pro pc-featured">
+          <div class="pc-holo"></div>
+          <div class="pc-badge">MOST CHOSEN</div>
+          <div class="pc-tier">PRO</div>
+          <div class="pc-kana">プロ</div>
+          <div class="pc-price">$1,899</div>
+          <div class="pc-period">one-time · ships 2099</div>
+          <ul class="pc-feats">
+            <li><span class="pcd">◆</span>Everything in Standard</li>
+            <li><span class="pcd">◆</span>2TB Quantum Storage</li>
+            <li><span class="pcd">◆</span>Extended Holo Projector</li>
+            <li><span class="pcd">◆</span>Neural OS Pro Suite</li>
+            <li><span class="pcd">◆</span>Priority Quantum Support</li>
+            <li><span class="pcd">◆</span>Chrome or Obsidian Finish</li>
+          </ul>
+          <button class="pc-btn pc-btn-pro magnetic">PRE-ORDER</button>
+        </div>
+
+        <div class="pc-card pc-limited">
+          <div class="pc-holo pc-holo-lim"></div>
+          <div class="pc-badge pc-badge-lim">限定版 · 2099 UNITS ONLY</div>
+          <div class="pc-tier">LIMITED<br><span class="kana">2099 EDITION</span></div>
+          <div class="pc-kana">限定版</div>
+          <div class="pc-price">$2,499</div>
+          <div class="pc-period">only 2,099 units worldwide</div>
+          <ul class="pc-feats">
+            <li><span class="pcd">◆</span>Everything in Pro</li>
+            <li><span class="pcd">◆</span>NEO Aurora Exclusive Finish</li>
+            <li><span class="pcd">◆</span>Hand-etched Serial Number</li>
+            <li><span class="pcd">◆</span>Titanium Grade-9 Frame</li>
+            <li><span class="pcd">◆</span>Neural OS Unlimited</li>
+            <li><span class="pcd">◆</span>Lifetime System Updates</li>
+          </ul>
+          <button class="pc-btn pc-btn-lim magnetic">CLAIM YOUR UNIT</button>
+        </div>
+
+      </div>
+    </section>
+
+    <!-- ────────────────────────────────────────
+         S7 · PRE-ORDER CTA
+    ──────────────────────────────────────── -->
+    <section id="preorder">
+      <div class="po-wrap">
+        <div class="po-label kana">予約注文 / PRE-ORDER NOW</div>
+        <h2 class="po-title glitch-text" data-glitch="THE FUTURE IS YOURS">THE FUTURE IS YOURS</h2>
+
+        <div class="po-countdown">
+          <div class="cd-blk"><span class="cd-num" id="cd-days">00</span><span class="cd-lbl">DAYS</span></div>
+          <span class="cd-col">:</span>
+          <div class="cd-blk"><span class="cd-num" id="cd-hours">00</span><span class="cd-lbl">HRS</span></div>
+          <span class="cd-col">:</span>
+          <div class="cd-blk"><span class="cd-num" id="cd-mins">00</span><span class="cd-lbl">MIN</span></div>
+          <span class="cd-col">:</span>
+          <div class="cd-blk"><span class="cd-num" id="cd-secs">00</span><span class="cd-lbl">SEC</span></div>
+        </div>
+
+        <div class="po-units">
+          <span class="pu-label">UNITS REMAINING</span>
+          <span class="pu-num" id="units-remaining">2,099</span>
+          <span class="pu-warn">⚠ CRITICAL — DEPLETING FAST</span>
+        </div>
+
+        <button class="btn-po magnetic">SECURE YOUR AKIRA</button>
+
+        <p class="po-fine">
+          アキラ · 未来 · 2099 · PRE-ORDER SUBJECT TO NEURAL INTERFACE COMPATIBILITY ASSESSMENT ·
+          AKIRA CORP. NOT RESPONSIBLE FOR EXISTENTIAL PARADIGM SHIFTS ·
+          本製品は人類の進化を加速させる可能性があります ·
+          HOLOGRAPHIC DISPLAY MAY INDUCE TEMPORAL DISPLACEMENT ·
+          量子もつれ保証期間: ∞ YEARS · BY PLACING AN ORDER YOU ACKNOWLEDGE THAT THE BOUNDARY BETWEEN
+          SELF AND DEVICE WILL DISSOLVE · 神経インターフェースは意識を拡張します ·
+          NOT AVAILABLE IN TIMELINE DELTA-7 THROUGH DELTA-22
+        </p>
+      </div>
+    </section>
+
+    <!-- ────────────────────────────────────────
+         FOOTER
+    ──────────────────────────────────────── -->
+    <footer id="footer">
+      <div class="footer-grid">
+        <div class="footer-brand">
+          <div class="footer-logo">AKIRA<span class="kana">アキラ</span></div>
+          <p>The future, in your hands.</p>
+          <p class="footer-kana-tag">未来は、あなたの手の中に。</p>
+          <div class="footer-sys"><span class="fsys-dot"></span><span>ALL SYSTEMS OPERATIONAL</span></div>
+        </div>
+        <div class="footer-col">
+          <h4>PRODUCT</h4>
+          <a href="#">Features</a>
+          <a href="#">Specifications</a>
+          <a href="#">Finishes</a>
+          <a href="#">Compare</a>
+        </div>
+        <div class="footer-col">
+          <h4>AKIRA CORP</h4>
+          <a href="#">About</a>
+          <a href="#">Investors</a>
+          <a href="#">Careers</a>
+          <a href="#">Press</a>
+        </div>
+        <div class="footer-col">
+          <h4>SUPPORT</h4>
+          <a href="#">Neural Guide</a>
+          <a href="#">Quantum Docs</a>
+          <a href="#">System Status</a>
+          <a href="#">Contact</a>
+        </div>
+      </div>
+      <div class="footer-bottom">
+        <span>© 2099 AKIRA Corp. All rights reserved. アキラ株式会社</span>
+        <span class="footer-fine-kana">未来技術 · 量子システム · 神経インターフェース · 2099</span>
+      </div>
+    </footer>
+
+  </div><!-- /site -->
+
+  <script type="module" src="js/app.js"></script>
+</body>
+</html>
